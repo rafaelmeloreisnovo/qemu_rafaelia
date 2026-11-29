@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'rafcode/qemu_a32_v3/**'
+      - 'rafcode/qemu_guest_v2/**'
       - '001_PONTEIRO/QEMU_A32_V3.md'
       - '.github/workflows/rafcode-qemu-a32-v3.yml'
   workflow_dispatch:
@@ -24,7 +25,9 @@ jobs:
           cd rafcode/qemu_a32_v3
           for target in armv7a-linux-gnueabi aarch64-linux-gnu i386-linux-gnu x86_64-linux-gnu; do
             clang --target="$target" -std=c11 -O2 -ffreestanding -fno-builtin -fno-stack-protector -nostdinc -nostdlib -static -fuse-ld=lld -Wl,--no-undefined -Wl,-e,r_run raf_cpu.c raf_mmu.c raf_irq.c raf_decode.c raf_block.c raf_exec.c raf_run.c ../qemu_guest_v2/raf_guest.c -o "/tmp/raf-a32-$target.elf"
-            test -z "$(nm -u "/tmp/raf-a32-$target.elf")"
-            ! readelf -l "/tmp/raf-a32-$target.elf" | grep -q INTERP
+            undefined="$(nm -u "/tmp/raf-a32-$target.elf")"
+            test -z "$undefined"
+            segments="$(readelf -l "/tmp/raf-a32-$target.elf")"
+            if grep -q INTERP <<< "$segments"; then exit 1; fi
             echo "PASS LINK_ONLY $target"
           done

@@ -31,14 +31,11 @@ comparison: $(MATRIX_CORE).c $(MATRIX_CORE).h $(LOWLEVEL).c $(LOWLEVEL).h \
 		-o comparison-test $(LDFLAGS)
 
 test: matrix refactored comparison
-	@echo "=== Matrix Test ==="
-	./matrix-test || true
-	@echo ""
-	@echo "=== Refactored Test ==="
-	./refactored-test || true
-	@echo ""
-	@echo "=== Comparison Test ==="
-	./comparison-test || true
+	@status=0; \
+	  echo "=== Matrix Test ==="; ./matrix-test || status=1; \
+	  echo ""; echo "=== Refactored Test ==="; ./refactored-test || status=1; \
+	  echo ""; echo "=== Comparison Test ==="; ./comparison-test || status=1; \
+	  exit $$status
 
 clean:
 	rm -f matrix-test refactored-test comparison-test *.o
